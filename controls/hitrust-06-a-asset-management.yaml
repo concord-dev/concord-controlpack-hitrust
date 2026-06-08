@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-06.a-asset-management
+  name: hitrust-06-a-asset-management
+  title: Inventory of information assets is maintained and reconciled
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-06.a-asset-management enforces.
+
+  evidence:
+    - id: hitrust_06_a_asset_management
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-06-a-asset-management-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_06_a_asset_management
+    file: ../policies/hitrust-06-a-asset-management.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-06-a-asset-management.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

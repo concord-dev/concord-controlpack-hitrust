@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-09.d-data-protection-in-transit
+  name: hitrust-09-d-data-protection-in-transit
+  title: Sensitive data in transit is protected with TLS 1.2+
+  framework: hitrust
+  severity: critical
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-09.d-data-protection-in-transit enforces.
+
+  evidence:
+    - id: hitrust_09_d_data_protection_in_transit
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-09-d-data-protection-in-transit-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_09_d_data_protection_in_transit
+    file: ../policies/hitrust-09-d-data-protection-in-transit.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-09-d-data-protection-in-transit.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

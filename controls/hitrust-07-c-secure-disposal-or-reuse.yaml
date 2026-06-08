@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-07.c-secure-disposal-or-reuse
+  name: hitrust-07-c-secure-disposal-or-reuse
+  title: Media is sanitised prior to disposal or reuse
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-07.c-secure-disposal-or-reuse enforces.
+
+  evidence:
+    - id: hitrust_07_c_secure_disposal_or_reuse
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-07-c-secure-disposal-or-reuse-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_07_c_secure_disposal_or_reuse
+    file: ../policies/hitrust-07-c-secure-disposal-or-reuse.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-07-c-secure-disposal-or-reuse.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

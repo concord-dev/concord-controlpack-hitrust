@@ -1,0 +1,62 @@
+apiVersion: concord.dev/v1
+kind: ControlPack
+metadata:
+  id: hitrust
+  name: hitrust
+  version: v0.1.0
+  framework_label: HITRUST CSF v11
+  attribution:
+    sources:
+      - hitrust-csf-v11
+      - hitrust-assurance-program
+      - hipaa-mapping
+      - iso27001-mapping
+spec:
+  controls:
+    - HITRUST-01.b-multi-factor-authentication
+    - HITRUST-01.c-privileged-access-management
+    - HITRUST-01.d-user-id-management
+    - HITRUST-01.e-password-management
+    - HITRUST-01.j-network-access-restrictions
+    - HITRUST-01.l-remote-access-controls
+    - HITRUST-01.n-mobile-device-management
+    - HITRUST-01.p-session-lock
+    - HITRUST-01.q-access-control-for-cloud
+    - HITRUST-02.a-acceptable-use
+    - HITRUST-02.d-security-awareness-training
+    - HITRUST-02.e-information-security-roles
+    - HITRUST-03.a-risk-management-program
+    - HITRUST-03.c-risk-assessment
+    - HITRUST-04.a-policy-framework
+    - HITRUST-05.a-internal-organisation
+    - HITRUST-06.a-asset-management
+    - HITRUST-06.c-classification-of-information
+    - HITRUST-07.a-physical-access-controls
+    - HITRUST-07.c-secure-disposal-or-reuse
+    - HITRUST-08.b-network-security-management
+    - HITRUST-08.f-monitoring-system-use
+    - HITRUST-08.j-logging-of-events
+    - HITRUST-09.b-data-protection-in-storage
+    - HITRUST-09.d-data-protection-in-transit
+    - HITRUST-09.l-key-management
+    - HITRUST-09.r-malware-protection
+    - HITRUST-10.b-vulnerability-management
+    - HITRUST-10.h-change-management
+    - HITRUST-11.a-incident-management
+    - HITRUST-11.c-breach-notification
+    - HITRUST-12.b-business-continuity
+    - HITRUST-12.d-disaster-recovery
+    - HITRUST-13.b-compliance-monitoring
+    - HITRUST-13.d-information-systems-audit
+    - HITRUST-14.a-supplier-security-management
+    - HITRUST-14.c-business-associate-agreements
+    - HITRUST-15.a-data-retention-and-destruction
+    - HITRUST-16.a-privacy-program
+    - HITRUST-17.a-third-party-assurance
+  evidence_sources:
+    - source: aws
+      version: ">=v0.1.0,<v1.0.0"
+    - source: attestation
+      version: ">=v0.1.0,<v1.0.0"
+    - source: concord
+      version: ">=v0.1.0,<v1.0.0"

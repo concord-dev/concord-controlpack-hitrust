@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-10.h-change-management
+  name: hitrust-10-h-change-management
+  title: Changes to systems are subject to formal change-management
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-10.h-change-management enforces.
+
+  evidence:
+    - id: hitrust_10_h_change_management
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-10-h-change-management-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_10_h_change_management
+    file: ../policies/hitrust-10-h-change-management.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-10-h-change-management.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

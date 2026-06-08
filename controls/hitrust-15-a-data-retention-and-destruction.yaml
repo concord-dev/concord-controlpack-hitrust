@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-15.a-data-retention-and-destruction
+  name: hitrust-15-a-data-retention-and-destruction
+  title: Data retention and destruction follows policy and regulation
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-15.a-data-retention-and-destruction enforces.
+
+  evidence:
+    - id: hitrust_15_a_data_retention_and_destruction
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-15-a-data-retention-and-destruction-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_15_a_data_retention_and_destruction
+    file: ../policies/hitrust-15-a-data-retention-and-destruction.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-15-a-data-retention-and-destruction.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

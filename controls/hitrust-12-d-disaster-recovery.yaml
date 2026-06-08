@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-12.d-disaster-recovery
+  name: hitrust-12-d-disaster-recovery
+  title: DR controls (backups, replication) meet RPO/RTO targets
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-12.d-disaster-recovery enforces.
+
+  evidence:
+    - id: hitrust_12_d_disaster_recovery
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-12-d-disaster-recovery-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_12_d_disaster_recovery
+    file: ../policies/hitrust-12-d-disaster-recovery.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-12-d-disaster-recovery.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

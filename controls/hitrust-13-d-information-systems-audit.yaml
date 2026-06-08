@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-13.d-information-systems-audit
+  name: hitrust-13-d-information-systems-audit
+  title: Audits of information systems are planned and authorised
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-13.d-information-systems-audit enforces.
+
+  evidence:
+    - id: hitrust_13_d_information_systems_audit
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-13-d-information-systems-audit-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_13_d_information_systems_audit
+    file: ../policies/hitrust-13-d-information-systems-audit.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-13-d-information-systems-audit.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

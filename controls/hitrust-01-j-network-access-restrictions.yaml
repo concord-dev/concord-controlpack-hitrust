@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-01.j-network-access-restrictions
+  name: hitrust-01-j-network-access-restrictions
+  title: Network access is restricted based on need-to-know and least privilege
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-01.j-network-access-restrictions enforces.
+
+  evidence:
+    - id: hitrust_01_j_network_access_restrictions
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-01-j-network-access-restrictions-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_01_j_network_access_restrictions
+    file: ../policies/hitrust-01-j-network-access-restrictions.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-01-j-network-access-restrictions.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

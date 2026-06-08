@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-03.c-risk-assessment
+  name: hitrust-03-c-risk-assessment
+  title: Annual risk assessment is conducted on systems handling sensitive data
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-03.c-risk-assessment enforces.
+
+  evidence:
+    - id: hitrust_03_c_risk_assessment
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-03-c-risk-assessment-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_03_c_risk_assessment
+    file: ../policies/hitrust-03-c-risk-assessment.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-03-c-risk-assessment.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

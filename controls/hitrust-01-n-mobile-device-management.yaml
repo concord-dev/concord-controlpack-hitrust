@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-01.n-mobile-device-management
+  name: hitrust-01-n-mobile-device-management
+  title: Mobile devices accessing ePHI are enrolled in MDM with encryption + remote-wipe
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-01.n-mobile-device-management enforces.
+
+  evidence:
+    - id: hitrust_01_n_mobile_device_management
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-01-n-mobile-device-management-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_01_n_mobile_device_management
+    file: ../policies/hitrust-01-n-mobile-device-management.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-01-n-mobile-device-management.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

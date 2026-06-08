@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-13.b-compliance-monitoring
+  name: hitrust-13-b-compliance-monitoring
+  title: Compliance with policies, regulations, and contracts is monitored
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-13.b-compliance-monitoring enforces.
+
+  evidence:
+    - id: hitrust_13_b_compliance_monitoring
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-13-b-compliance-monitoring-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_13_b_compliance_monitoring
+    file: ../policies/hitrust-13-b-compliance-monitoring.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-13-b-compliance-monitoring.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

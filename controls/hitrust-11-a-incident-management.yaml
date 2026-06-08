@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-11.a-incident-management
+  name: hitrust-11-a-incident-management
+  title: Incident management process is documented and exercised
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-11.a-incident-management enforces.
+
+  evidence:
+    - id: hitrust_11_a_incident_management
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-11-a-incident-management-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_11_a_incident_management
+    file: ../policies/hitrust-11-a-incident-management.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-11-a-incident-management.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

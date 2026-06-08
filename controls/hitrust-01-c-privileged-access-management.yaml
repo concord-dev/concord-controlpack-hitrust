@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-01.c-privileged-access-management
+  name: hitrust-01-c-privileged-access-management
+  title: Privileged access is granted on a least-privilege basis and audited
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-01.c-privileged-access-management enforces.
+
+  evidence:
+    - id: hitrust_01_c_privileged_access_management
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-01-c-privileged-access-management-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_01_c_privileged_access_management
+    file: ../policies/hitrust-01-c-privileged-access-management.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-01-c-privileged-access-management.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

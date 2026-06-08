@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-02.d-security-awareness-training
+  name: hitrust-02-d-security-awareness-training
+  title: Annual security awareness training is delivered and recorded
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-02.d-security-awareness-training enforces.
+
+  evidence:
+    - id: hitrust_02_d_security_awareness_training
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-02-d-security-awareness-training-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_02_d_security_awareness_training
+    file: ../policies/hitrust-02-d-security-awareness-training.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-02-d-security-awareness-training.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

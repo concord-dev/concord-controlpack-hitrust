@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-09.b-data-protection-in-storage
+  name: hitrust-09-b-data-protection-in-storage
+  title: Sensitive data is encrypted at rest using approved algorithms
+  framework: hitrust
+  severity: critical
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-09.b-data-protection-in-storage enforces.
+
+  evidence:
+    - id: hitrust_09_b_data_protection_in_storage
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-09-b-data-protection-in-storage-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_09_b_data_protection_in_storage
+    file: ../policies/hitrust-09-b-data-protection-in-storage.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-09-b-data-protection-in-storage.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

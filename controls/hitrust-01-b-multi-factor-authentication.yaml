@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-01.b-multi-factor-authentication
+  name: hitrust-01-b-multi-factor-authentication
+  title: Multi-factor authentication is enforced for all privileged and remote access
+  framework: hitrust
+  severity: critical
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-01.b-multi-factor-authentication enforces.
+
+  evidence:
+    - id: hitrust_01_b_multi_factor_authentication
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-01-b-multi-factor-authentication-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_01_b_multi_factor_authentication
+    file: ../policies/hitrust-01-b-multi-factor-authentication.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-01-b-multi-factor-authentication.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-16.a-privacy-program
+  name: hitrust-16-a-privacy-program
+  title: Privacy program covers PHI handling end-to-end
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-16.a-privacy-program enforces.
+
+  evidence:
+    - id: hitrust_16_a_privacy_program
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-16-a-privacy-program-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_16_a_privacy_program
+    file: ../policies/hitrust-16-a-privacy-program.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-16-a-privacy-program.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

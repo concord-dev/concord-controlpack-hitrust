@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-06.c-classification-of-information
+  name: hitrust-06-c-classification-of-information
+  title: Information is classified by sensitivity and criticality
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-06.c-classification-of-information enforces.
+
+  evidence:
+    - id: hitrust_06_c_classification_of_information
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-06-c-classification-of-information-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_06_c_classification_of_information
+    file: ../policies/hitrust-06-c-classification-of-information.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-06-c-classification-of-information.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

@@ -1,0 +1,38 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-08.b-network-security-management
+  name: hitrust-08-b-network-security-management
+  title: Network controls protect ingress and egress at trust boundaries
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-08.b-network-security-management enforces.
+
+  evidence:
+    - id: hitrust_08_b_network_security_management
+      source: aws
+      type: aws_resource_inventory
+      fixture: ../tests/fixtures/hitrust-08-b-network-security-management-pass.json
+      params:
+              service: TODO  # e.g. s3, iam, kms
+              region: us-east-1
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_08_b_network_security_management
+    file: ../policies/hitrust-08-b-network-security-management.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-08-b-network-security-management.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

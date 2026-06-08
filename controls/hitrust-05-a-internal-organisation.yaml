@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-05.a-internal-organisation
+  name: hitrust-05-a-internal-organisation
+  title: Roles for information security within the organisation are formalised
+  framework: hitrust
+  severity: low
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-05.a-internal-organisation enforces.
+
+  evidence:
+    - id: hitrust_05_a_internal_organisation
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-05-a-internal-organisation-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_05_a_internal_organisation
+    file: ../policies/hitrust-05-a-internal-organisation.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-05-a-internal-organisation.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

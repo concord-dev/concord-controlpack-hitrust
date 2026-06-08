@@ -1,0 +1,37 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-14.c-business-associate-agreements
+  name: hitrust-14-c-business-associate-agreements
+  title: Business associate agreements are signed and current
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-14.c-business-associate-agreements enforces.
+
+  evidence:
+    - id: hitrust_14_c_business_associate_agreements
+      source: concord
+      type: vendor_inventory
+      fixture: ../tests/fixtures/hitrust-14-c-business-associate-agreements-pass.json
+      params:
+              required_types: ["soc2", "iso27001"]
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_14_c_business_associate_agreements
+    file: ../policies/hitrust-14-c-business-associate-agreements.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-14-c-business-associate-agreements.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

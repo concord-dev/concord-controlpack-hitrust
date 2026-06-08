@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-12.b-business-continuity
+  name: hitrust-12-b-business-continuity
+  title: Business continuity plan is documented, exercised, and reviewed
+  framework: hitrust
+  severity: high
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-12.b-business-continuity enforces.
+
+  evidence:
+    - id: hitrust_12_b_business_continuity
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-12-b-business-continuity-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_12_b_business_continuity
+    file: ../policies/hitrust-12-b-business-continuity.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-12-b-business-continuity.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false

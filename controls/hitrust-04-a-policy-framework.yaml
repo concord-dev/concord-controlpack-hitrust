@@ -1,0 +1,40 @@
+apiVersion: concord.dev/v1
+kind: Control
+
+metadata:
+  id: HITRUST-04.a-policy-framework
+  name: hitrust-04-a-policy-framework
+  title: Information security policy framework exists and is reviewed annually
+  framework: hitrust
+  severity: medium
+  tags: []
+  owners:
+    - team: concord-dev
+
+spec:
+  description: |
+    TODO: describe what HITRUST-04.a-policy-framework enforces.
+
+  evidence:
+    - id: hitrust_04_a_policy_framework
+      source: attestation
+      type: policy_attestation
+      fixture: ../tests/fixtures/hitrust-04-a-policy-framework-pass.json
+      params:
+              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
+              signers:
+                - dpo@acme.com
+              max_age_days: 365
+
+  policy:
+    engine: rego
+    package: concord.hitrust.hitrust_04_a_policy_framework
+    file: ../policies/hitrust-04-a-policy-framework.rego
+
+  remediation:
+    runbook: docs/remediation/hitrust-04-a-policy-framework.md
+    auto_fix: false
+    estimated_effort: 30m
+
+  status: draft
+  blocking: false
