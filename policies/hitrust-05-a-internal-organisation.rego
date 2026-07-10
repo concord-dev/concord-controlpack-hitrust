@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_05_a_internal_organisation
+package concord.hitrust.c05_a_internal_organisation
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 05.a — Roles for information security within the organisation are formalised
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"governance_structure", "committee_charter", "reporting_lines", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_05_a_internal_organisation")
-	msg := "HITRUST-05.a-internal-organisation: no signed attestation submitted"
+	not input.attestation
+	msg := "no internal_organization attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_05_a_internal_organisation)
-	msg := sprintf("HITRUST-05.a-internal-organisation: attestation expired (expires_at=%s)", [input.hitrust_05_a_internal_organisation.expires_at])
+	input.attestation.kind != "internal_organization"
+	msg := sprintf("attestation kind is %q, expected \"internal_organization\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_05_a_internal_organisation, 365)
-	msg := sprintf("HITRUST-05.a-internal-organisation: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_05_a_internal_organisation.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("internal_organization attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("internal_organization review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("internal_organization review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

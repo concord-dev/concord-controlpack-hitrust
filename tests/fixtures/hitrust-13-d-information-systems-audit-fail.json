@@ -1,11 +1,9 @@
 {
-  "hitrust_13_d_information_systems_audit": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "version": "1",
-    "owner": "dpo@acme.com",
-    "signers": ["dpo@acme.com"],
-    "last_review_at": "2023-01-01T00:00:00Z",
-    "expires_at": "2024-06-01T00:00:00Z",
-    "attested_fields": ["scope"]
+  "kind": "information_systems_audit",
+  "attested_fields": {
+    "authorization": "documented for information_systems_audit",
+    "disruption_minimisation": "documented for information_systems_audit",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

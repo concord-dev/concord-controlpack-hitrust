@@ -1,16 +1,37 @@
-package concord.hitrust.hitrust_06_a_asset_management
+package concord.hitrust.c06_a_asset_management
 
 import rego.v1
-import data.concord.lib.collection
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 06.a — Inventory of information assets is maintained and reconciled
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"inventory_scope", "owner_assignment", "reconciliation_cadence", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_06_a_asset_management")
-	msg := "HITRUST-06.a-asset-management: aws evidence missing"
+	not input.attestation
+	msg := "no asset_management attestation collected"
 }
 
 deny contains msg if {
-	some r in input.hitrust_06_a_asset_management.resources
-	not r.compliant
-	msg := sprintf("HITRUST-06.a-asset-management: resource %q is non-compliant (reason: %s)", [r.arn, r.reason])
+	input.attestation.kind != "asset_management"
+	msg := sprintf("attestation kind is %q, expected \"asset_management\"", [input.attestation.kind])
+}
+
+deny contains msg if {
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("asset_management attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("asset_management review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("asset_management review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

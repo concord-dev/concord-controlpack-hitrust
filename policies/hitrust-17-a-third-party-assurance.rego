@@ -1,16 +1,37 @@
-package concord.hitrust.hitrust_17_a_third_party_assurance
+package concord.hitrust.c17_a_third_party_assurance
 
 import rego.v1
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 17.a — Third-party vendors provide SOC 2 / ISO 27001 / HITRUST evidence
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"assurance_requirements", "evidence_collected", "review_cadence", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_17_a_third_party_assurance")
-	msg := "HITRUST-17.a-third-party-assurance: vendor evidence missing"
+	not input.attestation
+	msg := "no third_party_assurance attestation collected"
 }
 
 deny contains msg if {
-	some v in input.hitrust_17_a_third_party_assurance.vendors
-	v.tier in {"tier_1", "tier_2"}
-	not v.current_cert
-	msg := sprintf("HITRUST-17.a-third-party-assurance: %s has no current cert in scope", [v.name])
+	input.attestation.kind != "third_party_assurance"
+	msg := sprintf("attestation kind is %q, expected \"third_party_assurance\"", [input.attestation.kind])
+}
+
+deny contains msg if {
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("third_party_assurance attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("third_party_assurance review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("third_party_assurance review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

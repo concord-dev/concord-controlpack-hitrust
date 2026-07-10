@@ -1,11 +1,10 @@
 {
-  "hitrust_02_e_information_security_roles": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "version": "1",
-    "owner": "dpo@acme.com",
-    "signers": ["dpo@acme.com"],
-    "last_review_at": "2026-01-01T00:00:00Z",
-    "expires_at": "2027-01-01T00:00:00Z",
-    "attested_fields": ["scope", "lawful_basis", "retention"]
+  "kind": "security_roles",
+  "attested_fields": {
+    "defined_roles": "documented for security_roles",
+    "responsibilities": "documented for security_roles",
+    "authority_assignment": "documented for security_roles",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

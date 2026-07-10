@@ -6,35 +6,46 @@ metadata:
   name: hitrust-15-a-data-retention-and-destruction
   title: Data retention and destruction follows policy and regulation
   framework: hitrust
+  category: Data Retention & Destruction
   severity: medium
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-15.a-data-retention-and-destruction enforces.
+    HITRUST CSF 15.a requires data retention and destruction to follow policy and regulation. Concord verifies a cosigned attestation of the retention schedule, destruction methods, and regulatory alignment.
+
+  rationale: |
+    Over-retained data expands breach blast radius and violates minimisation and retention obligations.
 
   evidence:
-    - id: hitrust_15_a_data_retention_and_destruction
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-15-a-data-retention-and-destruction-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: data_retention_destruction
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_15_a_data_retention_and_destruction
+    package: concord.hitrust.c15_a_data_retention_and_destruction
     file: ../policies/hitrust-15-a-data-retention-and-destruction.rego
 
   remediation:
     runbook: docs/remediation/hitrust-15-a-data-retention-and-destruction.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "15.a"
+    hipaa:
+      - "164.316(b)(2)(i)"
+    nist_800_53:
+      - "SI-12"
+      - "MP-6"
+
+  status: stable
+  blocking: true

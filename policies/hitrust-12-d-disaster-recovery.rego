@@ -1,16 +1,37 @@
-package concord.hitrust.hitrust_12_d_disaster_recovery
+package concord.hitrust.c12_d_disaster_recovery
 
 import rego.v1
-import data.concord.lib.collection
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 12.d — DR controls (backups, replication) meet RPO/RTO targets
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"backup_strategy", "rpo_rto_targets", "restore_testing", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_12_d_disaster_recovery")
-	msg := "HITRUST-12.d-disaster-recovery: aws evidence missing"
+	not input.attestation
+	msg := "no disaster_recovery attestation collected"
 }
 
 deny contains msg if {
-	some r in input.hitrust_12_d_disaster_recovery.resources
-	not r.compliant
-	msg := sprintf("HITRUST-12.d-disaster-recovery: resource %q is non-compliant (reason: %s)", [r.arn, r.reason])
+	input.attestation.kind != "disaster_recovery"
+	msg := sprintf("attestation kind is %q, expected \"disaster_recovery\"", [input.attestation.kind])
+}
+
+deny contains msg if {
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("disaster_recovery attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("disaster_recovery review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("disaster_recovery review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

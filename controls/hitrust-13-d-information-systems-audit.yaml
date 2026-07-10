@@ -6,35 +6,46 @@ metadata:
   name: hitrust-13-d-information-systems-audit
   title: Audits of information systems are planned and authorised
   framework: hitrust
-  severity: medium
-  tags: []
+  category: Compliance & Audit
+  severity: low
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-13.d-information-systems-audit enforces.
+    HITRUST CSF 13.d requires audits of information systems to be planned and authorised to minimise disruption. Concord verifies a cosigned attestation of the audit-planning process, authorization, and disruption minimisation.
+
+  rationale: |
+    Uncoordinated audit activity on production can itself cause outages or expose data.
 
   evidence:
-    - id: hitrust_13_d_information_systems_audit
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-13-d-information-systems-audit-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: information_systems_audit
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_13_d_information_systems_audit
+    package: concord.hitrust.c13_d_information_systems_audit
     file: ../policies/hitrust-13-d-information-systems-audit.rego
 
   remediation:
     runbook: docs/remediation/hitrust-13-d-information-systems-audit.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "13.d"
+    hipaa:
+      - "164.312(b)"
+    nist_800_53:
+      - "AU-5"
+      - "CA-2"
+
+  status: stable
+  blocking: true

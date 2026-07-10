@@ -6,33 +6,45 @@ metadata:
   name: hitrust-01-b-multi-factor-authentication
   title: Multi-factor authentication is enforced for all privileged and remote access
   framework: hitrust
+  category: Access Control
   severity: critical
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-01.b-multi-factor-authentication enforces.
+    HITRUST CSF 01.b requires multi-factor authentication for privileged and remote access to systems handling sensitive data. Concord verifies a cosigned attestation of the MFA scope, the enforcement mechanism, and coverage of privileged accounts.
+
+  rationale: |
+    Single-factor privileged/remote access is the most exploited initial-access path; MFA is HITRUST's headline access control.
 
   evidence:
-    - id: hitrust_01_b_multi_factor_authentication
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-01-b-multi-factor-authentication-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: mfa_enforcement
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_01_b_multi_factor_authentication
+    package: concord.hitrust.c01_b_multi_factor_authentication
     file: ../policies/hitrust-01-b-multi-factor-authentication.rego
 
   remediation:
     runbook: docs/remediation/hitrust-01-b-multi-factor-authentication.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "01.b"
+    hipaa:
+      - "164.312(d)"
+    nist_800_53:
+      - "IA-2"
+
+  status: stable
+  blocking: true

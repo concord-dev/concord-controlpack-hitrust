@@ -6,33 +6,45 @@ metadata:
   name: hitrust-08-b-network-security-management
   title: Network controls protect ingress and egress at trust boundaries
   framework: hitrust
+  category: Network & Operations Management
   severity: high
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-08.b-network-security-management enforces.
+    HITRUST CSF 08.b requires network controls protecting traffic at trust boundaries. Concord verifies a cosigned attestation of the boundary controls, ingress/egress rules, and monitoring.
+
+  rationale: |
+    The network boundary is the primary perimeter; weak ingress/egress control invites intrusion and exfiltration.
 
   evidence:
-    - id: hitrust_08_b_network_security_management
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-08-b-network-security-management-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: network_security_management
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_08_b_network_security_management
+    package: concord.hitrust.c08_b_network_security_management
     file: ../policies/hitrust-08-b-network-security-management.rego
 
   remediation:
     runbook: docs/remediation/hitrust-08-b-network-security-management.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "08.b"
+    hipaa:
+      - "164.312(e)(1)"
+    nist_800_53:
+      - "SC-7"
+
+  status: stable
+  blocking: true

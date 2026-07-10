@@ -6,33 +6,46 @@ metadata:
   name: hitrust-08-f-monitoring-system-use
   title: Monitoring detects unauthorised information processing activities
   framework: hitrust
+  category: Network & Operations Management
   severity: high
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-08.f-monitoring-system-use enforces.
+    HITRUST CSF 08.f requires monitoring to detect unauthorised information-processing activities. Concord verifies a cosigned attestation of monitoring coverage, alerting, and the review process.
+
+  rationale: |
+    Unmonitored systems are where breaches dwell undetected for months; monitoring shrinks dwell time.
 
   evidence:
-    - id: hitrust_08_f_monitoring_system_use
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-08-f-monitoring-system-use-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: system_monitoring
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_08_f_monitoring_system_use
+    package: concord.hitrust.c08_f_monitoring_system_use
     file: ../policies/hitrust-08-f-monitoring-system-use.rego
 
   remediation:
     runbook: docs/remediation/hitrust-08-f-monitoring-system-use.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "08.f"
+    hipaa:
+      - "164.308(a)(1)(ii)(D)"
+    nist_800_53:
+      - "SI-4"
+      - "AU-6"
+
+  status: stable
+  blocking: true

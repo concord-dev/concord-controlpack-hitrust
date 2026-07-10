@@ -1,16 +1,37 @@
-package concord.hitrust.hitrust_08_j_logging_of_events
+package concord.hitrust.c08_j_logging_of_events
 
 import rego.v1
-import data.concord.lib.collection
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 08.j — Audit logs capture user, admin, and security events
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"logged_event_types", "retention_period", "log_protection", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_08_j_logging_of_events")
-	msg := "HITRUST-08.j-logging-of-events: aws evidence missing"
+	not input.attestation
+	msg := "no event_logging attestation collected"
 }
 
 deny contains msg if {
-	some r in input.hitrust_08_j_logging_of_events.resources
-	not r.compliant
-	msg := sprintf("HITRUST-08.j-logging-of-events: resource %q is non-compliant (reason: %s)", [r.arn, r.reason])
+	input.attestation.kind != "event_logging"
+	msg := sprintf("attestation kind is %q, expected \"event_logging\"", [input.attestation.kind])
+}
+
+deny contains msg if {
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("event_logging attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("event_logging review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("event_logging review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

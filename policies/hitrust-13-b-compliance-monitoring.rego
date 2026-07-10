@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_13_b_compliance_monitoring
+package concord.hitrust.c13_b_compliance_monitoring
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 13.b — Compliance with policies, regulations, and contracts is monitored
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"monitoring_scope", "review_cadence", "exceptions_tracked", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_13_b_compliance_monitoring")
-	msg := "HITRUST-13.b-compliance-monitoring: no signed attestation submitted"
+	not input.attestation
+	msg := "no compliance_monitoring attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_13_b_compliance_monitoring)
-	msg := sprintf("HITRUST-13.b-compliance-monitoring: attestation expired (expires_at=%s)", [input.hitrust_13_b_compliance_monitoring.expires_at])
+	input.attestation.kind != "compliance_monitoring"
+	msg := sprintf("attestation kind is %q, expected \"compliance_monitoring\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_13_b_compliance_monitoring, 365)
-	msg := sprintf("HITRUST-13.b-compliance-monitoring: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_13_b_compliance_monitoring.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("compliance_monitoring attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("compliance_monitoring review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("compliance_monitoring review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

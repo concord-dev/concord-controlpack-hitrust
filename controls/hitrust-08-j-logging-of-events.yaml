@@ -6,33 +6,46 @@ metadata:
   name: hitrust-08-j-logging-of-events
   title: Audit logs capture user, admin, and security events
   framework: hitrust
-  severity: critical
-  tags: []
+  category: Network & Operations Management
+  severity: high
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-08.j-logging-of-events enforces.
+    HITRUST CSF 08.j requires audit logs capturing user, administrator, and security events. Concord verifies a cosigned attestation of the logged event types, the retention period, and log protection.
+
+  rationale: |
+    Without comprehensive, protected logs there is no forensic trail and no way to prove or investigate misuse.
 
   evidence:
-    - id: hitrust_08_j_logging_of_events
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-08-j-logging-of-events-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: event_logging
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_08_j_logging_of_events
+    package: concord.hitrust.c08_j_logging_of_events
     file: ../policies/hitrust-08-j-logging-of-events.rego
 
   remediation:
     runbook: docs/remediation/hitrust-08-j-logging-of-events.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "08.j"
+    hipaa:
+      - "164.312(b)"
+    nist_800_53:
+      - "AU-2"
+      - "AU-12"
+
+  status: stable
+  blocking: true

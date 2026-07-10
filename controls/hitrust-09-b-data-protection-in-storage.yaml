@@ -6,33 +6,45 @@ metadata:
   name: hitrust-09-b-data-protection-in-storage
   title: Sensitive data is encrypted at rest using approved algorithms
   framework: hitrust
+  category: Data Protection & Privacy
   severity: critical
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-09.b-data-protection-in-storage enforces.
+    HITRUST CSF 09.b requires sensitive data at rest to be encrypted with approved algorithms. Concord verifies a cosigned attestation of the encryption scope, the algorithms used, and the key-management reference.
+
+  rationale: |
+    Encryption at rest is the single most-cited safeguard and the breach-notification safe harbor under HIPAA.
 
   evidence:
-    - id: hitrust_09_b_data_protection_in_storage
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-09-b-data-protection-in-storage-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: encryption_at_rest
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_09_b_data_protection_in_storage
+    package: concord.hitrust.c09_b_data_protection_in_storage
     file: ../policies/hitrust-09-b-data-protection-in-storage.rego
 
   remediation:
     runbook: docs/remediation/hitrust-09-b-data-protection-in-storage.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "09.b"
+    hipaa:
+      - "164.312(a)(2)(iv)"
+    nist_800_53:
+      - "SC-28"
+
+  status: stable
+  blocking: true

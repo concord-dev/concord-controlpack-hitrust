@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_11_a_incident_management
+package concord.hitrust.c11_a_incident_management
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 11.a — Incident management process is documented and exercised
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"response_procedures", "roles", "exercise_cadence", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_11_a_incident_management")
-	msg := "HITRUST-11.a-incident-management: no signed attestation submitted"
+	not input.attestation
+	msg := "no incident_management attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_11_a_incident_management)
-	msg := sprintf("HITRUST-11.a-incident-management: attestation expired (expires_at=%s)", [input.hitrust_11_a_incident_management.expires_at])
+	input.attestation.kind != "incident_management"
+	msg := sprintf("attestation kind is %q, expected \"incident_management\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_11_a_incident_management, 365)
-	msg := sprintf("HITRUST-11.a-incident-management: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_11_a_incident_management.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("incident_management attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("incident_management review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("incident_management review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

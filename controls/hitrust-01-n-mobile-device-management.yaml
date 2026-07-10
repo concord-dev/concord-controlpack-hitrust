@@ -4,37 +4,47 @@ kind: Control
 metadata:
   id: HITRUST-01.n-mobile-device-management
   name: hitrust-01-n-mobile-device-management
-  title: Mobile devices accessing ePHI are enrolled in MDM with encryption + remote-wipe
+  title: Mobile devices accessing ePHI are enrolled in MDM with encryption and remote-wipe
   framework: hitrust
-  severity: medium
-  tags: []
+  category: Access Control
+  severity: high
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-01.n-mobile-device-management enforces.
+    HITRUST CSF 01.n requires mobile devices handling sensitive data to be centrally managed. Concord verifies a cosigned attestation of MDM enrollment, the device-encryption requirement, and remote-wipe capability.
+
+  rationale: |
+    Lost or stolen mobile devices are a frequent ePHI breach vector; MDM with encryption and remote-wipe mitigates it.
 
   evidence:
-    - id: hitrust_01_n_mobile_device_management
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-01-n-mobile-device-management-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: mobile_device_management
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_01_n_mobile_device_management
+    package: concord.hitrust.c01_n_mobile_device_management
     file: ../policies/hitrust-01-n-mobile-device-management.rego
 
   remediation:
     runbook: docs/remediation/hitrust-01-n-mobile-device-management.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "01.n"
+    hipaa:
+      - "164.310(d)(1)"
+    nist_800_53:
+      - "AC-19"
+
+  status: stable
+  blocking: true

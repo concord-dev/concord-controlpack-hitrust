@@ -6,35 +6,45 @@ metadata:
   name: hitrust-16-a-privacy-program
   title: Privacy program covers PHI handling end-to-end
   framework: hitrust
+  category: Privacy Practices
   severity: high
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-16.a-privacy-program enforces.
+    HITRUST CSF 16.a requires a privacy program covering PHI handling end to end. Concord verifies a cosigned attestation of the program scope, the PHI-handling controls, and the data-subject-rights process.
+
+  rationale: |
+    Privacy program gaps drive both regulatory penalties and the breaches they are meant to prevent.
 
   evidence:
-    - id: hitrust_16_a_privacy_program
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-16-a-privacy-program-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: privacy_program
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_16_a_privacy_program
+    package: concord.hitrust.c16_a_privacy_program
     file: ../policies/hitrust-16-a-privacy-program.rego
 
   remediation:
     runbook: docs/remediation/hitrust-16-a-privacy-program.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "16.a"
+    hipaa:
+      - "164.520"
+    nist_800_53:
+      - "PT-1"
+
+  status: stable
+  blocking: true

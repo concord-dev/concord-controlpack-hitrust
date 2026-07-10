@@ -1,8 +1,10 @@
 {
-  "hitrust_09_d_data_protection_in_transit": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "resources": [
-      { "arn": "arn:aws:s3:::acme-logs", "compliant": true, "reason": "" }
-    ]
+  "kind": "encryption_in_transit",
+  "attested_fields": {
+    "tls_requirement": "documented for encryption_in_transit",
+    "enforcement_scope": "documented for encryption_in_transit",
+    "weak_protocol_prohibition": "documented for encryption_in_transit",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

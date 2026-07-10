@@ -1,8 +1,9 @@
 {
-  "hitrust_01_d_user_id_management": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "resources": [
-      { "arn": "arn:aws:s3:::acme-logs", "compliant": false, "reason": "public access block disabled" }
-    ]
+  "kind": "user_id_management",
+  "attested_fields": {
+    "lifecycle_process": "documented for user_id_management",
+    "shared_account_prohibition": "documented for user_id_management",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

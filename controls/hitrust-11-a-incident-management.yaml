@@ -6,35 +6,46 @@ metadata:
   name: hitrust-11-a-incident-management
   title: Incident management process is documented and exercised
   framework: hitrust
+  category: Incident Management
   severity: high
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-11.a-incident-management enforces.
+    HITRUST CSF 11.a requires a documented, exercised incident-management process. Concord verifies a cosigned attestation of the response procedures, responder roles, and the exercise cadence.
+
+  rationale: |
+    An unrehearsed incident response is slow and error-prone; exercises are what make it work under pressure.
 
   evidence:
-    - id: hitrust_11_a_incident_management
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-11-a-incident-management-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: incident_management
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_11_a_incident_management
+    package: concord.hitrust.c11_a_incident_management
     file: ../policies/hitrust-11-a-incident-management.rego
 
   remediation:
     runbook: docs/remediation/hitrust-11-a-incident-management.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "11.a"
+    hipaa:
+      - "164.308(a)(6)(i)"
+    nist_800_53:
+      - "IR-1"
+      - "IR-4"
+
+  status: stable
+  blocking: true

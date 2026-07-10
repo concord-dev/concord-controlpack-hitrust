@@ -6,33 +6,45 @@ metadata:
   name: hitrust-06-a-asset-management
   title: Inventory of information assets is maintained and reconciled
   framework: hitrust
-  severity: medium
-  tags: []
+  category: Asset Management
+  severity: high
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-06.a-asset-management enforces.
+    HITRUST CSF 06.a requires an inventory of information assets, with owners, kept current. Concord verifies a cosigned attestation of the inventory scope, owner assignment, and the reconciliation cadence.
+
+  rationale: |
+    An accurate asset inventory is the prerequisite for classification, access, and risk decisions.
 
   evidence:
-    - id: hitrust_06_a_asset_management
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-06-a-asset-management-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: asset_management
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_06_a_asset_management
+    package: concord.hitrust.c06_a_asset_management
     file: ../policies/hitrust-06-a-asset-management.rego
 
   remediation:
     runbook: docs/remediation/hitrust-06-a-asset-management.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "06.a"
+    hipaa:
+      - "164.310(d)(1)"
+    nist_800_53:
+      - "CM-8"
+
+  status: stable
+  blocking: true

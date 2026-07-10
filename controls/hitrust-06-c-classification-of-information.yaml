@@ -6,35 +6,45 @@ metadata:
   name: hitrust-06-c-classification-of-information
   title: Information is classified by sensitivity and criticality
   framework: hitrust
-  severity: medium
-  tags: []
+  category: Asset Management
+  severity: high
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-06.c-classification-of-information enforces.
+    HITRUST CSF 06.c requires information to be classified by sensitivity and criticality. Concord verifies a cosigned attestation of the classification scheme, the criteria, and per-level handling rules.
+
+  rationale: |
+    Classification drives protection decisions; without it, sensitive data is treated like everything else.
 
   evidence:
-    - id: hitrust_06_c_classification_of_information
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-06-c-classification-of-information-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: information_classification
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_06_c_classification_of_information
+    package: concord.hitrust.c06_c_classification_of_information
     file: ../policies/hitrust-06-c-classification-of-information.rego
 
   remediation:
     runbook: docs/remediation/hitrust-06-c-classification-of-information.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "06.c"
+    hipaa:
+      - "164.308(a)(4)"
+    nist_800_53:
+      - "RA-2"
+
+  status: stable
+  blocking: true

@@ -6,35 +6,45 @@ metadata:
   name: hitrust-02-e-information-security-roles
   title: Information security roles and responsibilities are formally assigned
   framework: hitrust
+  category: Endpoint Protection & Awareness
   severity: medium
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-02.e-information-security-roles enforces.
+    HITRUST CSF 02.e requires information security roles and responsibilities to be defined and assigned. Concord verifies a cosigned attestation of the defined roles, their responsibilities, and authority assignment.
+
+  rationale: |
+    Unassigned roles leave controls unowned; named accountability is a HITRUST baseline expectation.
 
   evidence:
-    - id: hitrust_02_e_information_security_roles
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-02-e-information-security-roles-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: security_roles
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_02_e_information_security_roles
+    package: concord.hitrust.c02_e_information_security_roles
     file: ../policies/hitrust-02-e-information-security-roles.rego
 
   remediation:
     runbook: docs/remediation/hitrust-02-e-information-security-roles.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "02.e"
+    hipaa:
+      - "164.308(a)(2)"
+    nist_800_53:
+      - "PM-2"
+
+  status: stable
+  blocking: true

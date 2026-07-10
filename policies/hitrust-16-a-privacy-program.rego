@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_16_a_privacy_program
+package concord.hitrust.c16_a_privacy_program
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 16.a — Privacy program covers PHI handling end-to-end
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"program_scope", "phi_handling_controls", "data_subject_rights", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_16_a_privacy_program")
-	msg := "HITRUST-16.a-privacy-program: no signed attestation submitted"
+	not input.attestation
+	msg := "no privacy_program attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_16_a_privacy_program)
-	msg := sprintf("HITRUST-16.a-privacy-program: attestation expired (expires_at=%s)", [input.hitrust_16_a_privacy_program.expires_at])
+	input.attestation.kind != "privacy_program"
+	msg := sprintf("attestation kind is %q, expected \"privacy_program\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_16_a_privacy_program, 365)
-	msg := sprintf("HITRUST-16.a-privacy-program: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_16_a_privacy_program.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("privacy_program attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("privacy_program review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("privacy_program review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

@@ -6,35 +6,45 @@ metadata:
   name: hitrust-07-c-secure-disposal-or-reuse
   title: Media is sanitised prior to disposal or reuse
   framework: hitrust
-  severity: medium
-  tags: []
+  category: Physical & Environmental Security
+  severity: high
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-07.c-secure-disposal-or-reuse enforces.
+    HITRUST CSF 07.c requires secure sanitisation of media before disposal or reuse. Concord verifies a cosigned attestation of the sanitisation method (a NIST 800-88 approved technique), the verification process, and scope.
+
+  rationale: |
+    Improperly disposed media is a classic source of breaches from resold or discarded equipment.
 
   evidence:
-    - id: hitrust_07_c_secure_disposal_or_reuse
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-07-c-secure-disposal-or-reuse-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: media_sanitisation
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_07_c_secure_disposal_or_reuse
+    package: concord.hitrust.c07_c_secure_disposal_or_reuse
     file: ../policies/hitrust-07-c-secure-disposal-or-reuse.rego
 
   remediation:
     runbook: docs/remediation/hitrust-07-c-secure-disposal-or-reuse.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "07.c"
+    hipaa:
+      - "164.310(d)(2)(i)"
+    nist_800_53:
+      - "MP-6"
+
+  status: stable
+  blocking: true

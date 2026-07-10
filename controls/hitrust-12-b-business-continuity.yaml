@@ -6,35 +6,45 @@ metadata:
   name: hitrust-12-b-business-continuity
   title: Business continuity plan is documented, exercised, and reviewed
   framework: hitrust
-  severity: high
-  tags: []
+  category: Business Continuity & DR
+  severity: medium
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-12.b-business-continuity enforces.
+    HITRUST CSF 12.b requires a documented, exercised business-continuity plan. Concord verifies a cosigned attestation of the continuity plan, exercise results, and review cadence.
+
+  rationale: |
+    Continuity planning is what keeps sensitive services (and their security) available through disruption.
 
   evidence:
-    - id: hitrust_12_b_business_continuity
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-12-b-business-continuity-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: business_continuity
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_12_b_business_continuity
+    package: concord.hitrust.c12_b_business_continuity
     file: ../policies/hitrust-12-b-business-continuity.rego
 
   remediation:
     runbook: docs/remediation/hitrust-12-b-business-continuity.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "12.b"
+    hipaa:
+      - "164.308(a)(7)(i)"
+    nist_800_53:
+      - "CP-2"
+
+  status: stable
+  blocking: true

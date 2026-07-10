@@ -6,35 +6,45 @@ metadata:
   name: hitrust-02-d-security-awareness-training
   title: Annual security awareness training is delivered and recorded
   framework: hitrust
+  category: Endpoint Protection & Awareness
   severity: medium
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-02.d-security-awareness-training enforces.
+    HITRUST CSF 02.d requires ongoing security awareness training for the workforce. Concord verifies a cosigned attestation of the training program, completion tracking, and delivery frequency.
+
+  rationale: |
+    Human error drives most incidents; recurring awareness training is the primary mitigating control.
 
   evidence:
-    - id: hitrust_02_d_security_awareness_training
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-02-d-security-awareness-training-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: security_awareness_training
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_02_d_security_awareness_training
+    package: concord.hitrust.c02_d_security_awareness_training
     file: ../policies/hitrust-02-d-security-awareness-training.rego
 
   remediation:
     runbook: docs/remediation/hitrust-02-d-security-awareness-training.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "02.d"
+    hipaa:
+      - "164.308(a)(5)(i)"
+    nist_800_53:
+      - "AT-2"
+
+  status: stable
+  blocking: true

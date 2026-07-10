@@ -1,11 +1,10 @@
 {
-  "hitrust_16_a_privacy_program": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "version": "1",
-    "owner": "dpo@acme.com",
-    "signers": ["dpo@acme.com"],
-    "last_review_at": "2026-01-01T00:00:00Z",
-    "expires_at": "2027-01-01T00:00:00Z",
-    "attested_fields": ["scope", "lawful_basis", "retention"]
+  "kind": "privacy_program",
+  "attested_fields": {
+    "program_scope": "documented for privacy_program",
+    "phi_handling_controls": "documented for privacy_program",
+    "data_subject_rights": "documented for privacy_program",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

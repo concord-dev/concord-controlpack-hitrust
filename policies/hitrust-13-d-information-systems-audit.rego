@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_13_d_information_systems_audit
+package concord.hitrust.c13_d_information_systems_audit
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 13.d — Audits of information systems are planned and authorised
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"audit_planning", "authorization", "disruption_minimisation", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_13_d_information_systems_audit")
-	msg := "HITRUST-13.d-information-systems-audit: no signed attestation submitted"
+	not input.attestation
+	msg := "no information_systems_audit attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_13_d_information_systems_audit)
-	msg := sprintf("HITRUST-13.d-information-systems-audit: attestation expired (expires_at=%s)", [input.hitrust_13_d_information_systems_audit.expires_at])
+	input.attestation.kind != "information_systems_audit"
+	msg := sprintf("attestation kind is %q, expected \"information_systems_audit\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_13_d_information_systems_audit, 365)
-	msg := sprintf("HITRUST-13.d-information-systems-audit: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_13_d_information_systems_audit.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("information_systems_audit attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("information_systems_audit review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("information_systems_audit review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

@@ -1,11 +1,10 @@
 {
-  "hitrust_02_d_security_awareness_training": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "version": "1",
-    "owner": "dpo@acme.com",
-    "signers": ["dpo@acme.com"],
-    "last_review_at": "2026-01-01T00:00:00Z",
-    "expires_at": "2027-01-01T00:00:00Z",
-    "attested_fields": ["scope", "lawful_basis", "retention"]
+  "kind": "security_awareness_training",
+  "attested_fields": {
+    "training_program": "documented for security_awareness_training",
+    "completion_tracking": "documented for security_awareness_training",
+    "training_frequency": "documented for security_awareness_training",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

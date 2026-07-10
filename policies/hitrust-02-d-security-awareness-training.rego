@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_02_d_security_awareness_training
+package concord.hitrust.c02_d_security_awareness_training
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 02.d — Annual security awareness training is delivered and recorded
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"training_program", "completion_tracking", "training_frequency", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_02_d_security_awareness_training")
-	msg := "HITRUST-02.d-security-awareness-training: no signed attestation submitted"
+	not input.attestation
+	msg := "no security_awareness_training attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_02_d_security_awareness_training)
-	msg := sprintf("HITRUST-02.d-security-awareness-training: attestation expired (expires_at=%s)", [input.hitrust_02_d_security_awareness_training.expires_at])
+	input.attestation.kind != "security_awareness_training"
+	msg := sprintf("attestation kind is %q, expected \"security_awareness_training\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_02_d_security_awareness_training, 365)
-	msg := sprintf("HITRUST-02.d-security-awareness-training: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_02_d_security_awareness_training.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("security_awareness_training attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("security_awareness_training review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("security_awareness_training review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

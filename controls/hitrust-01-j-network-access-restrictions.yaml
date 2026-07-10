@@ -6,33 +6,46 @@ metadata:
   name: hitrust-01-j-network-access-restrictions
   title: Network access is restricted based on need-to-know and least privilege
   framework: hitrust
+  category: Access Control
   severity: high
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-01.j-network-access-restrictions enforces.
+    HITRUST CSF 01.j requires network access to be restricted per need-to-know and least privilege. Concord verifies a cosigned attestation of the segmentation policy, the network access rules, and the review process.
+
+  rationale: |
+    Flat, permissive networks let a single foothold reach sensitive data; restriction contains lateral movement.
 
   evidence:
-    - id: hitrust_01_j_network_access_restrictions
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-01-j-network-access-restrictions-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: network_access_restriction
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_01_j_network_access_restrictions
+    package: concord.hitrust.c01_j_network_access_restrictions
     file: ../policies/hitrust-01-j-network-access-restrictions.rego
 
   remediation:
     runbook: docs/remediation/hitrust-01-j-network-access-restrictions.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "01.j"
+    hipaa:
+      - "164.312(a)(1)"
+    nist_800_53:
+      - "AC-3"
+      - "SC-7"
+
+  status: stable
+  blocking: true

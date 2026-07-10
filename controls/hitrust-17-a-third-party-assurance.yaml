@@ -6,32 +6,46 @@ metadata:
   name: hitrust-17-a-third-party-assurance
   title: Third-party vendors provide SOC 2 / ISO 27001 / HITRUST evidence
   framework: hitrust
+  category: Third-Party Assurance
   severity: medium
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-17.a-third-party-assurance enforces.
+    HITRUST CSF 17.a requires obtaining assurance evidence (SOC 2, ISO 27001, HITRUST) from third-party vendors. Concord verifies a cosigned attestation of the assurance requirements, the evidence collected per vendor, and the review cadence.
+
+  rationale: |
+    Independent third-party assurance is how you verify a vendor's controls without auditing them yourself.
 
   evidence:
-    - id: hitrust_17_a_third_party_assurance
-      source: concord
-      type: vendor_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-17-a-third-party-assurance-pass.json
       params:
-              required_types: ["soc2", "iso27001"]
+        kind: third_party_assurance
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_17_a_third_party_assurance
+    package: concord.hitrust.c17_a_third_party_assurance
     file: ../policies/hitrust-17-a-third-party-assurance.rego
 
   remediation:
     runbook: docs/remediation/hitrust-17-a-third-party-assurance.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "17.a"
+    hipaa:
+      - "164.308(b)(1)"
+    nist_800_53:
+      - "SA-9"
+      - "CA-2"
+
+  status: stable
+  blocking: true

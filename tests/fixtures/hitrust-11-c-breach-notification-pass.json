@@ -1,11 +1,10 @@
 {
-  "hitrust_11_c_breach_notification": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "version": "1",
-    "owner": "dpo@acme.com",
-    "signers": ["dpo@acme.com"],
-    "last_review_at": "2026-01-01T00:00:00Z",
-    "expires_at": "2027-01-01T00:00:00Z",
-    "attested_fields": ["scope", "lawful_basis", "retention"]
+  "kind": "breach_notification",
+  "attested_fields": {
+    "notification_process": "documented for breach_notification",
+    "timing_requirements": "documented for breach_notification",
+    "authorities_notified": "documented for breach_notification",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_02_e_information_security_roles
+package concord.hitrust.c02_e_information_security_roles
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 02.e — Information security roles and responsibilities are formally assigned
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"defined_roles", "responsibilities", "authority_assignment", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_02_e_information_security_roles")
-	msg := "HITRUST-02.e-information-security-roles: no signed attestation submitted"
+	not input.attestation
+	msg := "no security_roles attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_02_e_information_security_roles)
-	msg := sprintf("HITRUST-02.e-information-security-roles: attestation expired (expires_at=%s)", [input.hitrust_02_e_information_security_roles.expires_at])
+	input.attestation.kind != "security_roles"
+	msg := sprintf("attestation kind is %q, expected \"security_roles\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_02_e_information_security_roles, 365)
-	msg := sprintf("HITRUST-02.e-information-security-roles: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_02_e_information_security_roles.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("security_roles attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("security_roles review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("security_roles review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

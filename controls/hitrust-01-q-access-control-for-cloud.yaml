@@ -6,33 +6,46 @@ metadata:
   name: hitrust-01-q-access-control-for-cloud
   title: Cloud account access is controlled and monitored
   framework: hitrust
+  category: Access Control
   severity: high
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-01.q-access-control-for-cloud enforces.
+    HITRUST CSF 01.q requires cloud account access to be controlled and monitored. Concord verifies a cosigned attestation of the cloud IAM policy, access monitoring, and the periodic review process.
+
+  rationale: |
+    Cloud admin credentials are high-value targets; controlled, monitored access is essential to prevent takeover.
 
   evidence:
-    - id: hitrust_01_q_access_control_for_cloud
-      source: aws
-      type: aws_resource_inventory
+    - id: attestation
+      source: attestation
+      type: policy_attestation
       fixture: ../tests/fixtures/hitrust-01-q-access-control-for-cloud-pass.json
       params:
-              service: TODO  # e.g. s3, iam, kms
-              region: us-east-1
+        kind: cloud_access_control
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_01_q_access_control_for_cloud
+    package: concord.hitrust.c01_q_access_control_for_cloud
     file: ../policies/hitrust-01-q-access-control-for-cloud.rego
 
   remediation:
     runbook: docs/remediation/hitrust-01-q-access-control-for-cloud.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "01.q"
+    hipaa:
+      - "164.312(a)(1)"
+    nist_800_53:
+      - "AC-2"
+      - "AC-6"
+
+  status: stable
+  blocking: true

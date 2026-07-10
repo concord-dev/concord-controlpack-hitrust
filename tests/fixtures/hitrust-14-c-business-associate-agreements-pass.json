@@ -1,8 +1,10 @@
 {
-  "hitrust_14_c_business_associate_agreements": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "vendors": [
-      { "name": "Datadog", "tier": "tier_1", "current_cert": true, "cert_type": "soc2" }
-    ]
+  "kind": "business_associate_agreements",
+  "attested_fields": {
+    "baa_coverage": "documented for business_associate_agreements",
+    "required_clauses": "documented for business_associate_agreements",
+    "renewal_tracking": "documented for business_associate_agreements",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }

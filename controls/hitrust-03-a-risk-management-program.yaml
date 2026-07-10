@@ -6,35 +6,46 @@ metadata:
   name: hitrust-03-a-risk-management-program
   title: Risk management program is documented and reviewed annually
   framework: hitrust
+  category: Risk Management
   severity: high
-  tags: []
+  tags:
+    - hitrust
   owners:
-    - team: concord-dev
+    - team: security
 
 spec:
   description: |
-    TODO: describe what HITRUST-03.a-risk-management-program enforces.
+    HITRUST CSF 03.a requires a documented, governed risk-management program. Concord verifies a cosigned attestation of the program scope, its governance, and the risk methodology, reviewed at least annually.
+
+  rationale: |
+    Risk management is the engine that prioritizes every other control; HITRUST anchors the framework to it.
 
   evidence:
-    - id: hitrust_03_a_risk_management_program
+    - id: attestation
       source: attestation
       type: policy_attestation
       fixture: ../tests/fixtures/hitrust-03-a-risk-management-program-pass.json
       params:
-              schema: TODO  # e.g. ropa-v1, dpia-v1, dpa-v1, ism-v1
-              signers:
-                - dpo@acme.com
-              max_age_days: 365
+        kind: risk_management_program
 
   policy:
     engine: rego
-    package: concord.hitrust.hitrust_03_a_risk_management_program
+    package: concord.hitrust.c03_a_risk_management_program
     file: ../policies/hitrust-03-a-risk-management-program.rego
 
   remediation:
     runbook: docs/remediation/hitrust-03-a-risk-management-program.md
     auto_fix: false
-    estimated_effort: 30m
+    estimated_effort: 2d
 
-  status: draft
-  blocking: false
+  mappings:
+    hitrust:
+      - "03.a"
+    hipaa:
+      - "164.308(a)(1)(ii)(B)"
+    nist_800_53:
+      - "PM-9"
+      - "RA-3"
+
+  status: stable
+  blocking: true

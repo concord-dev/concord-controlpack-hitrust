@@ -1,20 +1,37 @@
-package concord.hitrust.hitrust_14_a_supplier_security_management
+package concord.hitrust.c14_a_supplier_security_management
 
 import rego.v1
-import data.concord.lib.attestation
-import data.concord.lib.evidence
+
+# HITRUST CSF v11 14.a — Suppliers handling sensitive data are evaluated and monitored
+# Structured attestation (source: attestation / policy_attestation).
+
+required_fields := {"evaluation_process", "security_requirements", "monitoring", "last_reviewed_at", "next_review_due"}
 
 deny contains msg if {
-	not evidence.present(input, "hitrust_14_a_supplier_security_management")
-	msg := "HITRUST-14.a-supplier-security-management: no signed attestation submitted"
+	not input.attestation
+	msg := "no supplier_security_management attestation collected"
 }
 
 deny contains msg if {
-	not attestation.not_expired(input.hitrust_14_a_supplier_security_management)
-	msg := sprintf("HITRUST-14.a-supplier-security-management: attestation expired (expires_at=%s)", [input.hitrust_14_a_supplier_security_management.expires_at])
+	input.attestation.kind != "supplier_security_management"
+	msg := sprintf("attestation kind is %q, expected \"supplier_security_management\"", [input.attestation.kind])
 }
 
 deny contains msg if {
-	not attestation.fresh(input.hitrust_14_a_supplier_security_management, 365)
-	msg := sprintf("HITRUST-14.a-supplier-security-management: attestation not reviewed in 365 days (last_review_at=%s)", [input.hitrust_14_a_supplier_security_management.last_review_at])
+	some f in required_fields
+	not input.attestation.attested_fields[f]
+	msg := sprintf("supplier_security_management attestation missing required field: %s", [f])
+}
+
+deny contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < time.now_ns()
+	msg := sprintf("supplier_security_management review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+}
+
+warn contains msg if {
+	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
+	review_due < (time.now_ns() + 30 * 24 * 3600 * 1000 * 1000 * 1000)
+	review_due >= time.now_ns()
+	msg := sprintf("supplier_security_management review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
 }

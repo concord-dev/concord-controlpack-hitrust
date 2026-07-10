@@ -1,8 +1,9 @@
 {
-  "hitrust_01_l_remote_access_controls": {
-    "fetched_at": "2026-01-01T00:00:00Z",
-    "resources": [
-      { "arn": "arn:aws:s3:::acme-logs", "compliant": false, "reason": "public access block disabled" }
-    ]
+  "kind": "remote_access_controls",
+  "attested_fields": {
+    "encryption_requirement": "documented for remote_access_controls",
+    "logging_coverage": "documented for remote_access_controls",
+    "last_reviewed_at": "2026-06-01T00:00:00Z",
+    "next_review_due": "2099-12-31T23:59:59Z"
   }
 }
