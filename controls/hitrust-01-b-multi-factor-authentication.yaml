@@ -15,18 +15,22 @@ metadata:
 
 spec:
   description: |
-    HITRUST CSF 01.b requires multi-factor authentication for privileged and remote access to systems handling sensitive data. Concord verifies a cosigned attestation of the MFA scope, the enforcement mechanism, and coverage of privileged accounts.
+    HITRUST CSF 01.b requires multi-factor authentication for privileged and
+    remote access to systems handling sensitive data. Concord verifies this
+    technically over the IAM credential report: every IAM user with console
+    access must have an active MFA device (root MFA is covered separately).
+    Fail-closed: a console user without MFA is flagged individually.
 
   rationale: |
-    Single-factor privileged/remote access is the most exploited initial-access path; MFA is HITRUST's headline access control.
+    Single-factor privileged/remote access is the most exploited initial-access
+    path. Reading the live credential report proves MFA is actually enrolled on
+    every console account, not merely required by policy.
 
   evidence:
-    - id: attestation
-      source: attestation
-      type: policy_attestation
+    - id: credentials
+      source: aws
+      type: iam_credential_report
       fixture: ../tests/fixtures/hitrust-01-b-multi-factor-authentication-pass.json
-      params:
-        kind: mfa_enforcement
 
   policy:
     engine: rego

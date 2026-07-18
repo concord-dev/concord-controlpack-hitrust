@@ -1,9 +1,9 @@
 {
-  "kind": "mfa_enforcement",
-  "attested_fields": {
-    "enforcement_mechanism": "documented for mfa_enforcement",
-    "privileged_coverage": "documented for mfa_enforcement",
-    "last_reviewed_at": "2026-06-01T00:00:00Z",
-    "next_review_due": "2099-12-31T23:59:59Z"
-  }
+  "fetched_at": "2026-06-14T10:00:00Z",
+  "generated_at": "2026-06-14T09:55:00Z",
+  "users": [
+    { "user": "<root_account>", "password_enabled": false, "mfa_active": true, "access_keys": [] },
+    { "user": "alice", "password_enabled": true, "password_last_used_days_ago": 0, "mfa_active": true, "access_keys": [] },
+    { "user": "console-only-bob", "password_enabled": true, "password_last_used_days_ago": 12, "mfa_active": false, "access_keys": [] }
+  ]
 }
