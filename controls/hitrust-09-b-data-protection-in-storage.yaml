@@ -15,18 +15,19 @@ metadata:
 
 spec:
   description: |
-    HITRUST CSF 09.b requires sensitive data at rest to be encrypted with approved algorithms. Concord verifies a cosigned attestation of the encryption scope, the algorithms used, and the key-management reference.
+    HITRUST CSF 09.b requires data at rest to be protected by
+    encryption. Concord verifies this technically: every S3 bucket, RDS instance,
+    and EBS volume must have encryption-at-rest configured. Fail-closed per
+    unencrypted store.
 
   rationale: |
     Encryption at rest is the single most-cited safeguard and the breach-notification safe harbor under HIPAA.
 
   evidence:
-    - id: attestation
-      source: attestation
-      type: policy_attestation
+    - id: aws_encryption
+      source: aws
+      type: storage_encryption
       fixture: ../tests/fixtures/hitrust-09-b-data-protection-in-storage-pass.json
-      params:
-        kind: encryption_at_rest
 
   policy:
     engine: rego

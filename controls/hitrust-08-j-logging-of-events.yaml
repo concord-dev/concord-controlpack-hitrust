@@ -15,18 +15,19 @@ metadata:
 
 spec:
   description: |
-    HITRUST CSF 08.j requires audit logs capturing user, administrator, and security events. Concord verifies a cosigned attestation of the logged event types, the retention period, and log protection.
+    HITRUST CSF 08.j requires audit logs of user activity, exceptions,
+    and security events to be produced and retained. Concord verifies this
+    technically over CloudTrail: at least one multi-region trail must be actively
+    logging with log-file validation enabled. Fail-closed.
 
   rationale: |
     Without comprehensive, protected logs there is no forensic trail and no way to prove or investigate misuse.
 
   evidence:
-    - id: attestation
-      source: attestation
-      type: policy_attestation
+    - id: cloudtrail
+      source: aws
+      type: cloudtrail_trails
       fixture: ../tests/fixtures/hitrust-08-j-logging-of-events-pass.json
-      params:
-        kind: event_logging
 
   policy:
     engine: rego

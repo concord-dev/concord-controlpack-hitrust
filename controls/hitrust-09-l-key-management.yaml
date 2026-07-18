@@ -15,18 +15,19 @@ metadata:
 
 spec:
   description: |
-    HITRUST CSF 09.l requires cryptographic keys to be protected across their lifecycle. Concord verifies a cosigned attestation of the key lifecycle (generation, storage, rotation, destruction), access controls, and rotation policy.
+    HITRUST CSF 09.l requires cryptographic keys to be managed through
+    their lifecycle, including rotation. Concord verifies this technically: every
+    enabled KMS customer key must have automatic rotation enabled with a cadence
+    no longer than one year. Fail-closed per non-rotating key.
 
   rationale: |
     Encryption is only as strong as its key management; compromised keys nullify every encryption control.
 
   evidence:
-    - id: attestation
-      source: attestation
-      type: policy_attestation
+    - id: aws_kms
+      source: aws
+      type: kms_keys
       fixture: ../tests/fixtures/hitrust-09-l-key-management-pass.json
-      params:
-        kind: key_management
 
   policy:
     engine: rego

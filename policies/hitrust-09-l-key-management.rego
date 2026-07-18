@@ -2,37 +2,31 @@ package concord.hitrust.c09_l_key_management
 
 import rego.v1
 
-# HITRUST CSF v11 09.l — Cryptographic keys are protected against unauthorised access and modification
-# Structured attestation (source: attestation / policy_attestation).
+# HITRUST CSF v11 09.l — Key management. Cryptographic keys must be managed
+# through their lifecycle, including rotation. Concord verifies this technically
+# over the KMS key inventory (input.aws_kms.keys[]): every enabled customer key
+# must have automatic rotation enabled with a cadence no longer than one year.
+# Fail-closed: no evidence, or an enabled key without conformant rotation,
+# denies.
 
-required_fields := {"key_lifecycle", "access_controls", "rotation_policy", "last_reviewed_at", "next_review_due"}
+max_rotation_days := 365
 
 deny contains msg if {
-	not input.attestation
-	msg := "no key_management attestation collected"
+	not input.aws_kms
+	msg := "no KMS key evidence collected — key rotation cannot be demonstrated (HITRUST 09.l)"
 }
 
 deny contains msg if {
-	input.attestation.kind != "key_management"
-	msg := sprintf("attestation kind is %q, expected \"key_management\"", [input.attestation.kind])
+	some k in input.aws_kms.keys
+	k.key_state == "Enabled"
+	not k.rotation_enabled == true
+	msg := sprintf("KMS key %q does not have automatic rotation enabled (HITRUST 09.l)", [k.key_id])
 }
 
 deny contains msg if {
-	some f in required_fields
-	not input.attestation.attested_fields[f]
-	msg := sprintf("key_management attestation missing required field: %s", [f])
-}
-
-deny contains msg if {
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < time.now_ns()
-	msg := sprintf("key_management review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
-}
-
-warn contains msg if {
-	now_ns := time.now_ns()
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < (now_ns + 30 * 24 * 3600 * 1000 * 1000 * 1000)
-	review_due >= now_ns
-	msg := sprintf("key_management review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
+	some k in input.aws_kms.keys
+	k.key_state == "Enabled"
+	k.rotation_enabled == true
+	k.rotation_period_days > max_rotation_days
+	msg := sprintf("KMS key %q rotates every %d days, exceeding the %d-day maximum (HITRUST 09.l)", [k.key_id, k.rotation_period_days, max_rotation_days])
 }

@@ -2,37 +2,85 @@ package concord.hitrust.c01_e_password_management
 
 import rego.v1
 
-# HITRUST CSF v11 01.e — Strong password policy is enforced for every system component
-# Structured attestation (source: attestation / policy_attestation).
+# HITRUST CSF v11 01.e — Password management. Password policy must enforce
+# length, complexity, rotation, and reuse-prevention minimums. Concord verifies
+# this technically over the AWS IAM account password policy
+# (input.password_policy). Fail-closed: no policy configured is a denial.
+# Thresholds track HITRUST/CIS and can be tightened via concord.yaml params.
 
-required_fields := {"password_policy", "complexity_requirements", "enforcement_scope", "last_reviewed_at", "next_review_due"}
+default min_length := 14
 
-deny contains msg if {
-	not input.attestation
-	msg := "no password_management attestation collected"
+min_length := x if {
+	x := input._concord.params.min_length
+}
+
+default max_age_days := 90
+
+max_age_days := x if {
+	x := input._concord.params.max_age_days
+}
+
+default reuse_prevention := 24
+
+reuse_prevention := x if {
+	x := input._concord.params.reuse_prevention
 }
 
 deny contains msg if {
-	input.attestation.kind != "password_management"
-	msg := sprintf("attestation kind is %q, expected \"password_management\"", [input.attestation.kind])
+	not input.password_policy
+	msg := "no IAM password policy evidence collected (HITRUST 01.e)"
 }
 
 deny contains msg if {
-	some f in required_fields
-	not input.attestation.attested_fields[f]
-	msg := sprintf("password_management attestation missing required field: %s", [f])
+	input.password_policy.configured == false
+	msg := "no IAM account password policy is configured (HITRUST 01.e)"
 }
 
 deny contains msg if {
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < time.now_ns()
-	msg := sprintf("password_management review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+	p := input.password_policy.policy
+	p.minimum_password_length < min_length
+	msg := sprintf("minimum_password_length is %d, must be >= %d (HITRUST 01.e)", [p.minimum_password_length, min_length])
 }
 
-warn contains msg if {
-	now_ns := time.now_ns()
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < (now_ns + 30 * 24 * 3600 * 1000 * 1000 * 1000)
-	review_due >= now_ns
-	msg := sprintf("password_management review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
+deny contains msg if {
+	p := input.password_policy.policy
+	p.require_symbols == false
+	msg := "require_symbols is false (HITRUST 01.e requires symbols)"
+}
+
+deny contains msg if {
+	p := input.password_policy.policy
+	p.require_numbers == false
+	msg := "require_numbers is false (HITRUST 01.e requires digits)"
+}
+
+deny contains msg if {
+	p := input.password_policy.policy
+	p.require_uppercase_characters == false
+	msg := "require_uppercase_characters is false (HITRUST 01.e requires uppercase)"
+}
+
+deny contains msg if {
+	p := input.password_policy.policy
+	p.require_lowercase_characters == false
+	msg := "require_lowercase_characters is false (HITRUST 01.e requires lowercase)"
+}
+
+deny contains msg if {
+	p := input.password_policy.policy
+	p.expire_passwords == false
+	msg := sprintf("expire_passwords is false; max_password_age must be <= %d days (HITRUST 01.e)", [max_age_days])
+}
+
+deny contains msg if {
+	p := input.password_policy.policy
+	p.expire_passwords == true
+	p.max_password_age > max_age_days
+	msg := sprintf("max_password_age is %d, must be <= %d days (HITRUST 01.e)", [p.max_password_age, max_age_days])
+}
+
+deny contains msg if {
+	p := input.password_policy.policy
+	p.password_reuse_prevention < reuse_prevention
+	msg := sprintf("password_reuse_prevention is %d, must remember >= %d previous passwords (HITRUST 01.e)", [p.password_reuse_prevention, reuse_prevention])
 }

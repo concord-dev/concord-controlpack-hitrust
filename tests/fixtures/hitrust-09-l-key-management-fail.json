@@ -1,9 +1,11 @@
 {
-  "kind": "key_management",
-  "attested_fields": {
-    "access_controls": "documented for key_management",
-    "rotation_policy": "documented for key_management",
-    "last_reviewed_at": "2026-06-01T00:00:00Z",
-    "next_review_due": "2099-12-31T23:59:59Z"
-  }
+  "fetched_at": "2026-06-14T10:00:00Z",
+  "keys": [
+    {
+      "key_id": "arn:aws:kms:us-east-1:1:key/stale",
+      "tags": {},
+      "key_state": "Enabled",
+      "rotation_enabled": false
+    }
+  ]
 }

@@ -1,9 +1,13 @@
 {
-  "kind": "event_logging",
-  "attested_fields": {
-    "retention_period": "documented for event_logging",
-    "log_protection": "documented for event_logging",
-    "last_reviewed_at": "2026-06-01T00:00:00Z",
-    "next_review_due": "2099-12-31T23:59:59Z"
-  }
+  "fetched_at": "2026-06-14T10:00:00Z",
+  "trails": [
+    {
+      "name": "single-region",
+      "s3_bucket": "logs",
+      "is_multi_region": false,
+      "is_logging": true,
+      "log_file_validation_enabled": false,
+      "home_region": "us-east-1"
+    }
+  ]
 }

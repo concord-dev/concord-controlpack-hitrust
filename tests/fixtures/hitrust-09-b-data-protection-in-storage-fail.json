@@ -1,9 +1,37 @@
 {
-  "kind": "encryption_at_rest",
-  "attested_fields": {
-    "algorithms": "documented for encryption_at_rest",
-    "key_management_reference": "documented for encryption_at_rest",
-    "last_reviewed_at": "2026-06-01T00:00:00Z",
-    "next_review_due": "2099-12-31T23:59:59Z"
-  }
+  "fetched_at": "2026-06-14T10:00:00Z",
+  "buckets": [
+    {
+      "name": "records",
+      "tags": {},
+      "encryption": {
+        "configured": true
+      }
+    },
+    {
+      "name": "legacy-dump",
+      "tags": {},
+      "encryption": {
+        "configured": false
+      }
+    }
+  ],
+  "rds_instances": [
+    {
+      "identifier": "app-db",
+      "tags": {},
+      "encryption": {
+        "configured": true
+      }
+    }
+  ],
+  "ebs_volumes": [
+    {
+      "volume_id": "vol-abc",
+      "tags": {},
+      "encryption": {
+        "configured": true
+      }
+    }
+  ]
 }

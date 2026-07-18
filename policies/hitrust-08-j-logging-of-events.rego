@@ -2,37 +2,30 @@ package concord.hitrust.c08_j_logging_of_events
 
 import rego.v1
 
-# HITRUST CSF v11 08.j — Audit logs capture user, admin, and security events
-# Structured attestation (source: attestation / policy_attestation).
-
-required_fields := {"logged_event_types", "retention_period", "log_protection", "last_reviewed_at", "next_review_due"}
+# HITRUST CSF v11 08.j — Logging of events. Audit logs recording user
+# activities, exceptions, and security events must be produced and retained.
+# Concord verifies this technically over CloudTrail (input.cloudtrail.trails[]):
+# at least one multi-region trail must be actively logging with log-file
+# validation enabled. Fail-closed: no evidence or no qualifying trail denies.
 
 deny contains msg if {
-	not input.attestation
-	msg := "no event_logging attestation collected"
+	not input.cloudtrail
+	msg := "no CloudTrail evidence collected — event logging cannot be demonstrated (HITRUST 08.j)"
 }
 
 deny contains msg if {
-	input.attestation.kind != "event_logging"
-	msg := sprintf("attestation kind is %q, expected \"event_logging\"", [input.attestation.kind])
+	count(input.cloudtrail.trails) == 0
+	msg := "no CloudTrail trails exist — no account-wide event log is produced (HITRUST 08.j)"
 }
 
 deny contains msg if {
-	some f in required_fields
-	not input.attestation.attested_fields[f]
-	msg := sprintf("event_logging attestation missing required field: %s", [f])
+	count(qualifying_trails) == 0
+	msg := "no CloudTrail trail is simultaneously multi-region, logging, and log-file-validated (HITRUST 08.j)"
 }
 
-deny contains msg if {
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < time.now_ns()
-	msg := sprintf("event_logging review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
-}
-
-warn contains msg if {
-	now_ns := time.now_ns()
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < (now_ns + 30 * 24 * 3600 * 1000 * 1000 * 1000)
-	review_due >= now_ns
-	msg := sprintf("event_logging review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
+qualifying_trails contains trail if {
+	some trail in input.cloudtrail.trails
+	trail.is_multi_region == true
+	trail.is_logging == true
+	trail.log_file_validation_enabled == true
 }

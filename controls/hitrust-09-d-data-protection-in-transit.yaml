@@ -15,18 +15,19 @@ metadata:
 
 spec:
   description: |
-    HITRUST CSF 09.d requires sensitive data in transit to be protected with strong transport encryption (TLS 1.2+). Concord verifies a cosigned attestation of the TLS requirement, enforcement scope, and prohibition of weak protocols.
+    HITRUST CSF 09.d requires data in transit to be protected by strong
+    transport encryption. Concord verifies this technically over the load-balancer
+    inventory: no listener may transmit over plaintext (HTTP/TCP), and encrypted
+    listeners must negotiate TLS 1.2+. Fail-closed.
 
   rationale: |
     Cleartext transmission of sensitive data is interceptable end-to-end; enforced TLS closes that gap.
 
   evidence:
-    - id: attestation
-      source: attestation
-      type: policy_attestation
+    - id: tls_endpoints
+      source: aws
+      type: aws_tls_endpoints
       fixture: ../tests/fixtures/hitrust-09-d-data-protection-in-transit-pass.json
-      params:
-        kind: encryption_in_transit
 
   policy:
     engine: rego
