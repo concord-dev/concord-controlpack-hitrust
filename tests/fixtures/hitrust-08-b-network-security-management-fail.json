@@ -1,9 +1,24 @@
 {
-  "kind": "network_security_management",
-  "attested_fields": {
-    "ingress_egress_rules": "documented for network_security_management",
-    "monitoring": "documented for network_security_management",
-    "last_reviewed_at": "2026-06-01T00:00:00Z",
-    "next_review_due": "2099-12-31T23:59:59Z"
-  }
+  "fetched_at": "2026-06-20T09:00:00Z",
+  "groups": [
+    {
+      "id": "sg-legacy",
+      "name": "legacy-bastion",
+      "ingress_rules": [
+        {
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "cidr": "0.0.0.0/0"
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 3306,
+          "to_port": 3306,
+          "cidr": "0.0.0.0/0"
+        }
+      ],
+      "egress_rules": []
+    }
+  ]
 }

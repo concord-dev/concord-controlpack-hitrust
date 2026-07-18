@@ -1,9 +1,26 @@
 {
-  "kind": "cloud_access_control",
-  "attested_fields": {
-    "monitoring": "documented for cloud_access_control",
-    "review_process": "documented for cloud_access_control",
-    "last_reviewed_at": "2026-06-01T00:00:00Z",
-    "next_review_due": "2099-12-31T23:59:59Z"
-  }
+  "fetched_at": "2026-06-20T12:00:00Z",
+  "identities": [
+    {
+      "name": "ops-admin",
+      "type": "user",
+      "attached_policies": [
+        {
+          "policy_name": "AdministratorAccess",
+          "arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+          "is_aws_managed": true,
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }

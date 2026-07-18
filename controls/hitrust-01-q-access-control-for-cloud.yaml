@@ -15,18 +15,19 @@ metadata:
 
 spec:
   description: |
-    HITRUST CSF 01.q requires cloud account access to be controlled and monitored. Concord verifies a cosigned attestation of the cloud IAM policy, access monitoring, and the periodic review process.
+    HITRUST CSF 01.q requires cloud account access to be controlled.
+    Concord verifies this technically over the IAM policy inventory: no identity
+    may hold a standing full-admin grant (AdministratorAccess, or Allow Action
+    "*" on Resource "*"). Fail-closed per over-privileged identity.
 
   rationale: |
     Cloud admin credentials are high-value targets; controlled, monitored access is essential to prevent takeover.
 
   evidence:
-    - id: attestation
-      source: attestation
-      type: policy_attestation
+    - id: iam_policies
+      source: aws
+      type: iam_policies
       fixture: ../tests/fixtures/hitrust-01-q-access-control-for-cloud-pass.json
-      params:
-        kind: cloud_access_control
 
   policy:
     engine: rego

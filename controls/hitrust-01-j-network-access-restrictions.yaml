@@ -15,18 +15,19 @@ metadata:
 
 spec:
   description: |
-    HITRUST CSF 01.j requires network access to be restricted per need-to-know and least privilege. Concord verifies a cosigned attestation of the segmentation policy, the network access rules, and the review process.
+    HITRUST CSF 01.j requires network access to be restricted per
+    need-to-know and least privilege. Concord verifies this technically over
+    the security-group inventory: no group may expose a sensitive admin or
+    database service port to the entire internet (0.0.0.0/0). Fail-closed.
 
   rationale: |
     Flat, permissive networks let a single foothold reach sensitive data; restriction contains lateral movement.
 
   evidence:
-    - id: attestation
-      source: attestation
-      type: policy_attestation
+    - id: security_groups
+      source: aws
+      type: security_groups
       fixture: ../tests/fixtures/hitrust-01-j-network-access-restrictions-pass.json
-      params:
-        kind: network_access_restriction
 
   policy:
     engine: rego

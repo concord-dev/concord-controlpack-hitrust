@@ -2,37 +2,48 @@ package concord.hitrust.c01_q_access_control_for_cloud
 
 import rego.v1
 
-# HITRUST CSF v11 01.q — Cloud account access is controlled and monitored
-# Structured attestation (source: attestation / policy_attestation).
-
-required_fields := {"cloud_iam_policy", "monitoring", "review_process", "last_reviewed_at", "next_review_due"}
+# HITRUST CSF v11 01.q — Access control for cloud services. Concord verifies this technically over the
+# IAM policy inventory (input.iam_policies.identities[].attached_policies[]): no
+# identity may hold a standing full-admin grant — neither the AWS-managed
+# AdministratorAccess policy nor an Allow of Action "*" on Resource "*".
+# Fail-closed: no evidence is a denial.
 
 deny contains msg if {
-	not input.attestation
-	msg := "no cloud_access_control attestation collected"
+	not input.iam_policies
+	msg := "no IAM policy evidence collected — least-privilege access cannot be demonstrated (HITRUST 01.q)"
 }
 
 deny contains msg if {
-	input.attestation.kind != "cloud_access_control"
-	msg := sprintf("attestation kind is %q, expected \"cloud_access_control\"", [input.attestation.kind])
+	some id in input.iam_policies.identities
+	some p in id.attached_policies
+	p.policy_name == "AdministratorAccess"
+	msg := sprintf("IAM %s %q is attached to AdministratorAccess — cloud access is not least-privilege (HITRUST 01.q)", [identity_type(id), id.name])
 }
 
 deny contains msg if {
-	some f in required_fields
-	not input.attestation.attested_fields[f]
-	msg := sprintf("cloud_access_control attestation missing required field: %s", [f])
+	some id in input.iam_policies.identities
+	some p in id.attached_policies
+	some stmt in p.document.Statement
+	stmt.Effect == "Allow"
+	action_is_wildcard(stmt)
+	resource_is_wildcard(stmt)
+	msg := sprintf("IAM %s %q attaches policy %q allowing Action \"*\" on Resource \"*\" — broader than cloud access control permits (HITRUST 01.q)", [identity_type(id), id.name, p.policy_name])
 }
 
-deny contains msg if {
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < time.now_ns()
-	msg := sprintf("cloud_access_control review is overdue (next_review_due=%s)", [input.attestation.attested_fields.next_review_due])
+identity_type(id) := id.type
+
+identity_type(id) := "identity" if not id.type
+
+action_is_wildcard(stmt) if stmt.Action == "*"
+
+action_is_wildcard(stmt) if {
+	some a in stmt.Action
+	a == "*"
 }
 
-warn contains msg if {
-	now_ns := time.now_ns()
-	review_due := time.parse_rfc3339_ns(input.attestation.attested_fields.next_review_due)
-	review_due < (now_ns + 30 * 24 * 3600 * 1000 * 1000 * 1000)
-	review_due >= now_ns
-	msg := sprintf("cloud_access_control review due within 30 days (%s)", [input.attestation.attested_fields.next_review_due])
+resource_is_wildcard(stmt) if stmt.Resource == "*"
+
+resource_is_wildcard(stmt) if {
+	some r in stmt.Resource
+	r == "*"
 }

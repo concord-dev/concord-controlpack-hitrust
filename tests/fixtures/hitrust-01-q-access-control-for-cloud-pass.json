@@ -1,10 +1,30 @@
 {
-  "kind": "cloud_access_control",
-  "attested_fields": {
-    "cloud_iam_policy": "documented for cloud_access_control",
-    "monitoring": "documented for cloud_access_control",
-    "review_process": "documented for cloud_access_control",
-    "last_reviewed_at": "2026-06-01T00:00:00Z",
-    "next_review_due": "2099-12-31T23:59:59Z"
-  }
+  "fetched_at": "2026-06-20T12:00:00Z",
+  "identities": [
+    {
+      "name": "app-reader",
+      "type": "role",
+      "attached_policies": [
+        {
+          "policy_name": "AppReadOnly",
+          "arn": "arn:aws:iam::123456789012:policy/AppReadOnly",
+          "is_aws_managed": false,
+          "document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject"
+                ],
+                "Resource": [
+                  "arn:aws:s3:::app-data/*"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }
